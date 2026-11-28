@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournament Stats Manager</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
+        :root {
+            --bg-color: #e0e4e8;
+            --panel-bg: #ffffff;
+            --text-main: #1a1a1a;
+            --text-muted: #666666;
+            --accent: #0078d4;
+            --accent-hover: #005a9e;
+            --border-color: #cccccc;
+            --win: #107c10;
+            --loss: #d13438;
+            --mvp: #ffb900;
+            --blue-team: #45aaf2;
+            --red-team: #fc5c65;
+            --gold: #ffd700;
+            --silver: #c0c0c0;
+            --bronze: #cd7f32;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .esports-header {
+            background: #ffffff;
+            padding: 15px 40px;
+            border-bottom: 3px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .esports-header h1 { margin: 0; font-size: 22px; font-weight: 900; color: var(--accent); }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 2px; padding: 20px 40px 0; flex-wrap: wrap; }
+        .tab-btn {
+            background: #d0d4d8; border: 1px solid var(--border-color); border-bottom: none;
+            color: var(--text-muted); font-size: 14px; font-weight: 700; cursor: pointer;
+            padding: 12px 20px; border-radius: 5px 5px 0 0; transition: 0.2s;
+        }
+        .tab-btn:hover { background: #e0e4e8; color: var(--text-main); }
+        .tab-btn.active { background: var(--panel-bg); color: var(--accent); border-top: 3px solid var(--accent); padding-top: 10px; }
+
+        /* Layout */
+        .main-container { padding: 20px 40px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Private DB Banner */
+        .db-warning-banner {
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent);
+            border-radius: 4px;
+            background: var(--panel-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        .btn-dismiss {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-dismiss:hover {
+            background: #f0f2f5;
+            color: var(--text-main);
+        }
+
+        /* Forms */
+        .match-setup {
+            background: var(--panel-bg); padding: 15px 20px; border-radius: 0 5px 5px 5px;
+            margin-bottom: 15px; display: flex; gap: 15px; align-items: center;
+            border: 1px solid var(--border-color); border-top: 2px solid var(--accent); flex-wrap: wrap;
+        }
+        .input-group { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 120px; }
+        .input-group label { font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: bold; }
+
+        input, select {
+            padding: 8px; border-radius: 3px; border: 1px solid var(--border-color);
+            background: #fff; color: var(--text-main); font-size: 13px; box-sizing: border-box;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0,120,212,0.2); }
+
+        /* Team Panels */
+        .team-panel { background: var(--panel-bg); border-radius: 5px; margin-bottom: 20px; border: 1px solid var(--border-color); overflow-x: auto; }
+        .team-panel.blue { border-top: 4px solid var(--blue-team); }
+        .team-panel.red { border-top: 4px solid var(--red-team); }
+        .team-header { padding: 10px 20px; background: #f8f9fa; border-bottom: 1px solid var(--border-color); }
+        .team-header h3 { margin: 0; font-size: 16px; text-transform: uppercase; }
+
+        /* Grid - Expanded for Restored HP */
+        .grid-template {
+            display: grid;
+            grid-template-columns: 120px 120px 100px 40px 40px 40px 75px 75px 50px 60px 60px 60px;
+            gap: 8px; padding: 8px 20px; align-items: center; min-width: 1150px;
+        }
+        .col-labels { font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: bold; background: #f0f2f5; padding: 8px 20px; border-bottom: 1px solid var(--border-color); }
+        .player-grid-row { border-bottom: 1px solid #eee; position: relative; }
+        .player-grid-row:hover { background: #fcfcfc; }
+        .player-grid-row input, .player-grid-row select { padding: 6px; font-size: 12px; text-align: center; width: 100%; }
+        .player-grid-row input[type="text"] { text-align: left; }
+
+        /* Custom Searchable Dropdown */
+        .custom-select-wrapper { position: relative; width: 100%; }
+        .custom-select-options {
+            display: none; position: absolute; top: 100%; left: 0; right: 0;
+            background: #fff; border: 1px solid var(--accent); border-radius: 0 0 3px 3px;
+            max-height: 200px; overflow-y: auto; z-index: 1000; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .custom-select-options div {
+            padding: 8px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 8px;
+        }
+        .custom-select-options div:hover { background: #e0f0ff; }
+        .custom-select-options img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+
+        /* Buttons */
+        .btn-submit {
+            background: var(--accent); color: #fff; border: none; padding: 10px 15px;
+            font-size: 14px; font-weight: bold; border-radius: 3px; cursor: pointer; transition: 0.2s;
+        }
+        .btn-submit:hover:not(:disabled) { background: var(--accent-hover); }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-clear { background: #666; }
+        .btn-clear:hover { background: #444; }
+        .btn-download { background: var(--win); }
+        .btn-download:hover:not(:disabled) { background: #0b5a0b; }
+
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .pending-badge {
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+
+        /* Table Slider Bar */
+        .table-slider-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            flex-wrap: wrap;
+        }
+        .table-slider-bar label {
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        .table-slider-bar input[type="range"] {
+            flex: 1;
+            min-width: 180px;
+            padding: 0;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+        .slider-nudge-btn {
+            background: #f0f2f5;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 3px;
+            padding: 4px 9px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .slider-nudge-btn:hover {
+            background: #e0e4e8;
+        }
+        .slider-pct {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--accent);
+            min-width: 42px;
+            text-align: right;
+        }
+
+        /* Tables */
+        .data-table-wrapper { overflow-x: auto; border-radius: 5px; border: 1px solid var(--border-color); background: var(--panel-bg); }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        #dashboard-table { min-width: 1180px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; white-space: nowrap; }
+        th { background: #f8f9fa; color: var(--text-muted); font-size: 11px; text-transform: uppercase; cursor: pointer; border-bottom: 2px solid var(--border-color); }
+        th:hover { background: #ebebeb; }
+        th::after { content: ' ↕'; font-size: 10px; color: #aaa; }
+        th.sort-asc::after { content: ' ↑'; color: var(--accent); }
+        th.sort-desc::after { content: ' ↓'; color: var(--accent); }
+        tr:hover { background: #f9f9f9; }
+
+        .badge { padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .badge-win { background: #e6f4ea; color: var(--win); }
+        .badge-loss { background: #fce8e6; color: var(--loss); }
+        .badge-mvp { background: var(--mvp); color: #000; }
+
+        /* PODIUM STYLES (Medals at bottom) */
+        .podium-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .podium-card { background: var(--panel-bg); border-radius: 8px; border: 1px solid var(--border-color); overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .podium-header { background: #f8f9fa; padding: 15px; text-align: center; border-bottom: 2px solid var(--accent); }
+        .podium-header h3 { margin: 0; font-size: 18px; text-transform: uppercase; color: var(--accent); }
+
+        .podium-body { display: flex; align-items: flex-end; justify-content: center; height: 220px; padding-bottom: 10px; gap: 5px; }
+
+        .podium-step { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 30%; height: 100%; }
+        .podium-player { font-weight: bold; font-size: 13px; margin-bottom: 5px; text-align: center; }
+        .podium-team { font-size: 10px; color: var(--text-muted); margin-bottom: 10px; text-align: center; }
+
+        /* Podium Blocks */
+        .podium-block {
+            width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 0;
+            border-radius: 5px 5px 0 0; color: #000; font-weight: 900; box-shadow: inset 0 3px 0 rgba(255,255,255,0.5);
+        }
+        .podium-block.first { height: 120px; background: var(--gold); }
+        .podium-block.second { height: 90px; background: var(--silver); }
+        .podium-block.third { height: 70px; background: var(--bronze); }
+
+        .rating-val { font-size: 12px; font-weight: 500; margin-top: 5px; background: rgba(255,255,255,0.5); padding: 2px 6px; border-radius: 10px; }
+
+        /* Medal at the bottom */
+        .medal-bottom { font-size: 24px; margin-top: auto; }
+
+        #status-msg {
+            display: none; padding: 10px; border-radius: 3px; margin-bottom: 15px;
+            text-align: center; font-weight: bold; background: var(--panel-bg);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="esports-header">
+        <h1>Tournament Stats Manager</h1>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span id="database-file-name" style="font-size:12px; color:var(--text-muted);">New database (database.json)</span>
+            <label for="database-file-input" class="btn-submit" style="background:#555; cursor:pointer;">📂 Load Database (Optional)</label>
+            <input type="file" id="database-file-input" accept=".json,application/json" style="display:none;">
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tab-input', event)">Match Input</button>
+        <button class="tab-btn" onclick="switchTab('tab-dashboard', event)">Player Stats</button>
+        <button class="tab-btn" onclick="switchTab('tab-mvp', event)">MVP Rankings</button>
+        <button class="tab-btn" onclick="switchTab('tab-podium', event)">Role Podiums</button>
+        <button class="tab-btn" onclick="switchTab('tab-teams', event)">Team Standings</button>
+        <button class="tab-btn" onclick="switchTab('tab-heroes', event)">Hero Meta</button>
+    </div>
+
+    <div class="main-container">
+        <div id="status-msg"></div>
+
+        <div id="private-db-warning" class="db-warning-banner">
+            <div>
+                <strong>Private database:</strong> Optionally load an existing database JSON file to append to it, or start adding matches right away to create a new one.
+                New match records are saved in memory first so you can add multiple games in a row—click
+                <strong>Download Database</strong> when you finish uploading all games.
+                The page cannot overwrite a file stored on your device directly.
+            </div>
+            <button type="button" class="btn-dismiss" onclick="dismissPrivateDbWarning()">Turn Off Warning</button>
+        </div>
+
+        <!-- TAB 1: MATCH INPUT -->
+        <div id="tab-input" class="tab-content active">
+            <form id="match-form" onsubmit="event.preventDefault(); saveMatch();">
+                <div class="match-setup">
+                    <div class="input-group"><label>Match Date *</label><input type="date" id="matchDate" required></div>
+                    <div class="input-group"><label>Blue Team Name *</label><input type="text" id="blueTeamName" placeholder="Enter Blue Team Name" required></div>
+                    <div class="input-group"><label>Red Team Name *</label><input type="text" id="redTeamName" placeholder="Enter Red Team Name" required></div>
+                    <div class="input-group">
+                        <label>Winning Team *</label>
+                        <select id="winningTeam" required>
+                            <option value="Blue">Blue Team Wins</option>
+                            <option value="Red">Red Team Wins</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="team-panel blue">
+                    <div class="team-header"><h3 style="color:var(--blue-team);">Blue Roster</h3></div>
+                    <div class="col-labels grid-template">
+                        <span>Player *</span><span>Hero *</span><span>Role *</span><span>K *</span><span>D *</span><span>A *</span><span>Dmg Dealt *</span><span>Dmg Taken *</span><span>TFP % *</span><span>CC(s) *</span><span>HP Restored *</span><span>Rating</span>
+                    </div>
+                    <div id="blue-team-inputs"></div>
+                </div>
+
+                <div class="team-panel red">
+                    <div class="team-header"><h3 style="color:var(--red-team);">Red Roster</h3></div>
+                    <div class="col-labels grid-template">
+                        <span>Player *</span><span>Hero *</span><span>Role *</span><span>K *</span><span>D *</span><span>A *</span><span>Dmg Dealt *</span><span>Dmg Taken *</span><span>TFP % *</span><span>CC(s) *</span><span>HP Restored *</span><span>Rating</span>
+                    </div>
+                    <div id="red-team-inputs"></div>
+                </div>
+
+                <datalist id="playerList"></datalist>
+
+                <div class="action-bar">
+                    <span id="unsaved-matches-count" class="pending-badge">0 matches added since last download</span>
+                    <div class="action-buttons">
+                        <button type="button" class="btn-submit btn-clear" onclick="clearForm()">Clear Form</button>
+                        <button type="submit" class="btn-submit" id="save-match-button">Save Match</button>
+                        <button type="button" class="btn-submit btn-download" id="download-db-button" onclick="downloadDatabase()" disabled title="Add or load matches first">Download Database</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- TAB 2: PLAYER DASHBOARD -->
+        <div id="tab-dashboard" class="tab-content">
+            <div class="table-slider-bar" id="dashboard-slider-bar">
+                <label for="dashboard-scroll-slider">Columns Slider:</label>
+                <button type="button" class="slider-nudge-btn" onclick="nudgeTableScroll(-180)" title="Scroll left">◀</button>
+                <input type="range" id="dashboard-scroll-slider" min="0" max="100" value="0" aria-label="Scroll player stats horizontally">
+                <button type="button" class="slider-nudge-btn" onclick="nudgeTableScroll(180)" title="Scroll right">▶</button>
+                <span id="dashboard-slider-pct" class="slider-pct">0%</span>
+            </div>
+            <div class="data-table-wrapper" id="dashboard-table-wrapper">
+                <table id="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('dashboardBody', 0)">Player</th>
+                            <th onclick="sortTable('dashboardBody', 1)">Team</th>
+                            <th onclick="sortTable('dashboardBody', 2)">Games</th>
+                            <th onclick="sortTable('dashboardBody', 3)">Wins</th>
+                            <th onclick="sortTable('dashboardBody', 4)">Win Rate</th>
+                            <th onclick="sortTable('dashboardBody', 5)">K / D / A</th>
+                            <th onclick="sortTable('dashboardBody', 6)">KDA Ratio</th>
+                            <th onclick="sortTable('dashboardBody', 7)">Avg Rating</th>
+                            <th onclick="sortTable('dashboardBody', 8)">Avg Dmg</th>
+                            <th onclick="sortTable('dashboardBody', 9)">Avg Dmg Taken</th>
+                            <th onclick="sortTable('dashboardBody', 10)">Avg CC (s)</th>
+                            <th onclick="sortTable('dashboardBody', 11)">Avg HP Restored</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboardBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 3: MVP RANKINGS -->
+        <div id="tab-mvp" class="tab-content">
+            <div class="data-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('mvpBody', 0)">Rank</th><th onclick="sortTable('mvpBody', 1)">Player</th>
+                            <th onclick="sortTable('mvpBody', 2)">Team</th><th onclick="sortTable('mvpBody', 3)">Role</th>
+                            <th onclick="sortTable('mvpBody', 4)">MVPs Won</th><th onclick="sortTable('mvpBody', 5)">Avg Rating</th>
+                            <th onclick="sortTable('mvpBody', 6)">Games</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mvpBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 4: ROLE PODIUMS -->
+        <div id="tab-podium" class="tab-content">
+            <div class="podium-grid" id="podiumContainer"></div>
+        </div>
+
+        <!-- TAB 5: TEAM STANDINGS -->
+        <div id="tab-teams" class="tab-content">
+            <div class="data-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('teamBody', 0)">Team Name</th>
+                            <th onclick="sortTable('teamBody', 1)">Matches Played</th>
+                            <th onclick="sortTable('teamBody', 2)">Wins</th>
+                            <th onclick="sortTable('teamBody', 3)">Losses</th>
+                            <th onclick="sortTable('teamBody', 4)">Win Rate</th>
+                            <th onclick="sortTable('teamBody', 5)">Kills / Game</th>
+                            <th onclick="sortTable('teamBody', 6)">Deaths / Game</th>
+                            <th onclick="sortTable('teamBody', 7)">Assists / Game</th>
+                            <th onclick="sortTable('teamBody', 8)">Avg Team Rating</th>
+                            <th onclick="sortTable('teamBody', 9)">Avg Opponent Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teamBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 6: HERO STATS -->
+        <div id="tab-heroes" class="tab-content">
+            <div class="data-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('heroBody', 0)">Hero</th><th onclick="sortTable('heroBody', 1)">Picks</th>
+                            <th onclick="sortTable('heroBody', 2)">Win Rate</th><th onclick="sortTable('heroBody', 3)">Avg KDA</th>
+                            <th onclick="sortTable('heroBody', 4)">Avg Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody id="heroBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- HERO DATA ---
+        const HEROES = [
+            { id: "agudo", name: "Agudo", img: "HEROES/Agudo_Icon.webp" }, { id: "alessio", name: "Alessio", img: "HEROES/Alessio_Icon.webp" },
+            { id: "allain", name: "Allain", img: "HEROES/Allain_Icon.webp" }, { id: "angela", name: "Angela", img: "HEROES/Angela_Icon.webp" },
+            { id: "annette", name: "Annette", img: "HEROES/Annette.png" }, { id: "arke", name: "Arke", img: "HEROES/Arke_Icon.webp" },
+            { id: "arli", name: "Arli", img: "HEROES/Arli_Icon.webp" }, { id: "arthur", name: "Arthur", img: "HEROES/Arthur_Icon.webp" },
+            { id: "ata", name: "Ata", img: "HEROES/Ata_Icon.webp" }, { id: "athena", name: "Athena", img: "HEROES/Athena_Icon.webp" },
+            { id: "augran", name: "Augran", img: "HEROES/Augran_Icon.webp" }, { id: "bai-qi", name: "Bai Qi", img: "HEROES/Bai_Qi_Icon.webp" },
+            { id: "biron", name: "Biron", img: "HEROES/Biron_Icon.webp" }, { id: "butterfly", name: "Butterfly", img: "HEROES/Butterfly_Icon.webp" },
+            { id: "cai-yan", name: "Cai Yan", img: "HEROES/Cai_Yan_Icon.webp" }, { id: "chano", name: "Chano", img: "HEROES/Chano_Icon.webp" },
+            { id: "charlotte", name: "Charlotte", img: "HEROES/Charlotte_Icon.webp" }, { id: "chicha", name: "Chicha", img: "HEROES/Chicha_Icon.webp" },
+            { id: "cirrus", name: "Cirrus", img: "HEROES/Cirrus_Icon.webp" }, { id: "consort-yu", name: "Consort Yu", img: "HEROES/Consort_Yu_Icon.webp" },
+            { id: "daji", name: "Daji", img: "HEROES/Daji_Icon.webp" }, { id: "da-qiao", name: "Da Qiao", img: "HEROES/Da_Qiao_Icon.webp" },
+            { id: "devara", name: "Devara", img: "HEROES/Devara_Icon.webp" }, { id: "dharma", name: "Dharma", img: "HEROES/Dharma_Icon.webp" },
+            { id: "dian-wei", name: "Dian Wei", img: "HEROES/Dian_Wei_Icon.webp" }, { id: "diaochan", name: "Diaochan", img: "HEROES/Diaochan_Icon.webp" },
+            { id: "di-renjie", name: "Di Renjie", img: "HEROES/Di_Renjie_Icon.webp" }, { id: "dolia", name: "Dolia", img: "HEROES/Dolia_Icon.webp" },
+            { id: "donghuang", name: "Donghuang", img: "HEROES/Donghuang_Icon.webp" }, { id: "dr-bian", name: "Dr Bian", img: "HEROES/Dr_Bian_Icon.webp" },
+            { id: "dun", name: "Dun", img: "HEROES/Dun_Icon.webp" }, { id: "dunshan", name: "Dunshan", img: "HEROES/Dunshan.png" },
+            { id: "dyadia", name: "Dyadia", img: "HEROES/Dyadia_Icon.webp" }, { id: "erin", name: "Erin", img: "HEROES/Erin_Icon.webp" },
+            { id: "fang", name: "Fang", img: "HEROES/Fang_Icon.webp" }, { id: "fatih", name: "Fatih", img: "HEROES/Fatih_Icon.webp" },
+            { id: "feyd", name: "Feyd", img: "HEROES/Feyd_Icon.webp" }, { id: "florentino", name: "Florentino", img: "HEROES/Florentino.png" },
+            { id: "flowborn-assassin", name: "Flowborn (Assassin)", img: "HEROES/Flowborn_assassin.png" }, { id: "flowborn-mage", name: "Flowborn (Mage)", img: "HEROES/Flowborn_29_Icon.webp" },
+            { id: "flowborn-marksman", name: "Flowborn (Marksman)", img: "HEROES/Flowborn_marksman_Icon.webp" }, { id: "flowborn-roamer", name: "Flowborn (Roamer)", img: "HEROES/Flowborn_support.png" },
+            { id: "flowborn-tank", name: "Flowborn (Tank)", img: "HEROES/Flowborn_tank_Icon.webp" }, { id: "fuzi", name: "Fuzi", img: "HEROES/Fuzi_Icon.webp" },
+            { id: "gan-mo", name: "Gan & Mo", img: "HEROES/Gan_&_Mo_Icon.webp" }, { id: "gao", name: "Gao", img: "HEROES/Gao_Icon.webp" },
+            { id: "garo", name: "Garo", img: "HEROES/Garo_Icon.webp" }, { id: "garuda", name: "Garuda Khageswara", img: "HEROES/Garuda_Icon.webp" },
+            { id: "guan-yu", name: "Guan Yu", img: "HEROES/Guan_Yu_Icon.webp" }, { id: "guiguzi", name: "Guiguzi", img: "HEROES/Guiguzi_Icon.webp" },
+            { id: "han-xin", name: "Han Xin", img: "HEROES/Han_Xin_Icon.webp" }, { id: "haya", name: "Haya", img: "HEROES/Haya_Icon.webp" },
+            { id: "heino", name: "Heino", img: "HEROES/Heino_Icon.webp" }, { id: "hou-yi", name: "Hou Yi", img: "HEROES/Hou_Yi_Icon.webp" },
+            { id: "huang-zhong", name: "Huang Zhong", img: "HEROES/Huang_Zhong_Icon.webp" }, { id: "jing", name: "Jing", img: "HEROES/Jing_Icon.webp" },
+            { id: "kaizer", name: "Kaizer", img: "HEROES/Kaizer_Icon.webp" }, { id: "kongming", name: "Kongming", img: "HEROES/Kongming_Icon.webp" },
+            { id: "kui", name: "Kui", img: "HEROES/Kui_Icon.webp" }, { id: "lady-sun", name: "Lady Sun", img: "HEROES/Lady_Sun_Icon.webp" },
+            { id: "lady-zhen", name: "Lady Zhen", img: "HEROES/Lady_Zhen_Icon.webp" }, { id: "lam", name: "Lam", img: "HEROES/Lam_Icon.webp" },
+            { id: "lapulapu", name: "Lapulapu", img: "HEROES/Lapulapu_Icon.webp" }, { id: "liang", name: "Liang", img: "HEROES/Liang_Icon.webp" },
+            { id: "lian-po", name: "Lian Po", img: "HEROES/Lian_Po_Icon.webp" }, { id: "liu-bang", name: "Liu Bang", img: "HEROES/Liu_Bang_Icon.webp" },
+            { id: "liu-bei", name: "Liu Bei", img: "HEROES/Liu_Bei_Icon.webp" }, { id: "liu-shan", name: "Liu Shan", img: "HEROES/Liu_Shan_Icon.webp" },
+            { id: "li-bai", name: "Li Bai", img: "HEROES/Li_Bai_Icon.webp" }, { id: "li-xin", name: "Li Xin", img: "HEROES/Li_Xin_Icon.webp" },
+            { id: "lorion", name: "Lorion", img: "HEROES/Lorion.png" }, { id: "loong", name: "Loong (Ao'yin)", img: "HEROES/Loong_Icon.webp" },
+            { id: "luara", name: "Luara", img: "HEROES/Luara_Icon.webp" }, { id: "luban-no-7", name: "Luban No.7", img: "HEROES/Luban_No.7_Icon.webp" },
+            { id: "luna", name: "Luna", img: "HEROES/Luna_Icon.webp" }, { id: "lu-bu", name: "Lu Bu", img: "HEROES/Lu_Bu_Icon.webp" },
+            { id: "mai-shiranui", name: "Mai Shiranui", img: "HEROES/Mai_Shiranui_Icon.webp" }, { id: "marco-polo", name: "Marco Polo", img: "HEROES/Marco_Polo_Icon.webp" },
+            { id: "mayene", name: "Mayene", img: "HEROES/Mayene_Icon.webp" }, { id: "meng-ya", name: "Meng Ya", img: "HEROES/Meng_Ya_Icon.webp" },
+            { id: "menki", name: "Menki", img: "HEROES/Menki_Icon.webp" }, { id: "milady", name: "Milady", img: "HEROES/Milady_Icon.webp" },
+            { id: "ming", name: "Ming", img: "HEROES/Ming_Icon.webp" }, { id: "mi-yue", name: "Mi Yue", img: "HEROES/Mi_Yue_Icon.webp" },
+            { id: "mozi", name: "Mozi", img: "HEROES/Mozi_Icon.webp" }, { id: "mulan", name: "Mulan", img: "HEROES/Mulan_Icon.webp" },
+            { id: "musashi", name: "Musashi", img: "HEROES/Musashi_Icon.webp" }, { id: "nakoruru", name: "Nakoruru", img: "HEROES/Nakoruru_Icon.webp" },
+            { id: "nezha", name: "Nezha", img: "HEROES/Nezha_Icon.webp" }, { id: "nuwa", name: "Nuwa", img: "HEROES/Nuwa_Icon.webp" },
+            { id: "pei", name: "Pei", img: "HEROES/Pei_Icon.webp" }, { id: "prince-of-lanling", name: "Gao Changgong", img: "HEROES/Prince_of_Lanling_Icon.webp" },
+            { id: "sakeer", name: "Sakeer", img: "HEROES/Sakeer_Icon.webp" }, { id: "shangguan", name: "Shangguan", img: "HEROES/Shangguan_Icon.webp" },
+            { id: "shi", name: "Shi", img: "HEROES/Shi_Icon.webp" }, { id: "shouyue", name: "Shouyue", img: "HEROES/Shouyue_Icon.webp" },
+            { id: "sima-yi", name: "Sima Yi", img: "HEROES/Sima_Yi_Icon.webp" }, { id: "sun-bin", name: "Sun Bin", img: "HEROES/Sun_Bin_Icon.webp" },
+            { id: "sun-ce", name: "Sun Ce", img: "HEROES/Sun_Ce_Icon.webp" }, { id: "ukyo-tachibana", name: "Ukyo Tachibana", img: "HEROES/Ukyo_Tachibana_Icon.webp" },
+            { id: "umbrosa", name: "Umbrosa", img: "HEROES/Umbrosa_Icon.webp" }, { id: "wang-wei", name: "Wang Wei", img: "HEROES/Wang_Wei.png" },
+            { id: "wang-zhaojun", name: "Wang Zhaojun (Frost)", img: "HEROES/Wang_Zhaojun_Icon.webp" }, { id: "wukong", name: "Wukong", img: "HEROES/Wukong_Icon.webp" },
+            { id: "wuyan", name: "Wuyan", img: "HEROES/Wuyan_Icon.webp" }, { id: "xiang-yu", name: "Xiang Yu", img: "HEROES/Xiang_Yu_Icon.webp" },
+            { id: "xiao-qiao", name: "Xiao Qiao", img: "HEROES/Xiao_Qiao_Icon.webp" }, { id: "xuance", name: "Xuance", img: "HEROES/Xuance_Icon.webp" },
+            { id: "yango", name: "Yango", img: "HEROES/Yango_Icon.webp" }, { id: "yang-jian", name: "Yang Jian", img: "HEROES/Yang_Jian_Icon.webp" },
+            { id: "yao", name: "Yao", img: "HEROES/Yao_Icon.webp" }, { id: "yaria", name: "Yaria", img: "HEROES/Yaria_Icon.webp" },
+            { id: "ying", name: "Ying", img: "HEROES/Ying_Icon.webp" }, { id: "yixing", name: "Yixing", img: "HEROES/Yixing_Icon.webp" },
+            { id: "yuhuan", name: "Yuhuan", img: "HEROES/Yuhuan_Icon.webp" }, { id: "zhang-fei", name: "Zhang Fei", img: "HEROES/Zhang_Fei_Icon.webp" },
+            { id: "zhou-yu", name: "Zhou Yu", img: "HEROES/Zhou_Yu_Icon.webp" }, { id: "zhuangzi", name: "Zhuangzi", img: "HEROES/Zhuangzi_Icon.webp" },
+            { id: "zilong", name: "Zilong", img: "HEROES/Zilong_Icon.webp" }, { id: "ziya", name: "Ziya", img: "HEROES/Ziya_Icon.webp" }
+        ];
+
+        const roles = ['Clash Lane', 'Jungler', 'Mid Lane', 'ADC (Farm)', 'Roam'];
+        const WARNING_STORAGE_KEY = 'tournament_stats_hide_private_db_warning';
+
+        let dbData = [];
+        let databaseFileName = 'database.json';
+        let matchesAddedSinceDownload = 0;
+
+        // --- PRIVATE DATABASE WARNING TOGGLE ---
+        function initPrivateDbWarning() {
+            const warningEl = document.getElementById('private-db-warning');
+            const isHidden = localStorage.getItem(WARNING_STORAGE_KEY) === 'true';
+            warningEl.style.display = isHidden ? 'none' : 'flex';
+        }
+
+        function dismissPrivateDbWarning() {
+            document.getElementById('private-db-warning').style.display = 'none';
+            try {
+                localStorage.setItem(WARNING_STORAGE_KEY, 'true');
+            } catch (err) {
+                // Ignore storage errors in restricted browsing modes
+            }
+        }
+
+        // --- PLAYER STATS SLIDER SYNC ---
+        function syncSliderFromTable() {
+            const wrapper = document.getElementById('dashboard-table-wrapper');
+            const slider = document.getElementById('dashboard-scroll-slider');
+            const pctLabel = document.getElementById('dashboard-slider-pct');
+            if (!wrapper || !slider || !pctLabel) return;
+
+            const maxScroll = wrapper.scrollWidth - wrapper.clientWidth;
+            if (maxScroll <= 0) {
+                slider.value = 0;
+                pctLabel.textContent = '100%';
+                return;
+            }
+
+            const pct = Math.round((wrapper.scrollLeft / maxScroll) * 100);
+            slider.value = pct;
+            pctLabel.textContent = `${pct}%`;
+        }
+
+        function initDashboardSlider() {
+            const wrapper = document.getElementById('dashboard-table-wrapper');
+            const slider = document.getElementById('dashboard-scroll-slider');
+            if (!wrapper || !slider) return;
+
+            slider.addEventListener('input', () => {
+                const maxScroll = wrapper.scrollWidth - wrapper.clientWidth;
+                if (maxScroll > 0) {
+                    wrapper.scrollLeft = (Number(slider.value) / 100) * maxScroll;
+                }
+                document.getElementById('dashboard-slider-pct').textContent = `${slider.value}%`;
+            });
+
+            wrapper.addEventListener('scroll', syncSliderFromTable);
+            window.addEventListener('resize', syncSliderFromTable);
+            syncSliderFromTable();
+        }
+
+        function nudgeTableScroll(deltaPx) {
+            const wrapper = document.getElementById('dashboard-table-wrapper');
+            if (!wrapper) return;
+            wrapper.scrollLeft += deltaPx;
+            syncSliderFromTable();
+        }
+
+        // --- CUSTOM HERO DROPDOWN LOGIC ---
+        function initCustomHeroSelect(inputElement) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'custom-select-wrapper';
+            inputElement.parentNode.insertBefore(wrapper, inputElement);
+            wrapper.appendChild(inputElement);
+
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'custom-select-options';
+            wrapper.appendChild(optionsContainer);
+
+            function renderOptions(filterText = '') {
+                optionsContainer.innerHTML = '';
+                const filtered = HEROES.filter(h => h.name.toLowerCase().includes(filterText.toLowerCase()));
+
+                if (filterText && !filtered.some(h => h.name.toLowerCase() === filterText.toLowerCase())) {
+                    const customDiv = document.createElement('div');
+                    customDiv.innerHTML = `<strong>+ Add Custom: ${filterText}</strong>`;
+                    customDiv.onclick = () => { inputElement.value = filterText; optionsContainer.style.display = 'none'; };
+                    optionsContainer.appendChild(customDiv);
+                }
+
+                filtered.forEach(h => {
+                    const div = document.createElement('div');
+                    div.innerHTML = `<img src="${h.img}" onerror="this.style.display='none'"> ${h.name}`;
+                    div.onclick = () => { inputElement.value = h.name; optionsContainer.style.display = 'none'; };
+                    optionsContainer.appendChild(div);
+                });
+            }
+
+            inputElement.addEventListener('focus', () => { renderOptions(inputElement.value); optionsContainer.style.display = 'block'; });
+            inputElement.addEventListener('input', (e) => { renderOptions(e.target.value); optionsContainer.style.display = 'block'; });
+            document.addEventListener('click', (e) => { if (!wrapper.contains(e.target)) optionsContainer.style.display = 'none'; });
+        }
+
+        // --- INITIALIZE INPUTS ---
+        function generateInputRows(team) {
+            const container = document.getElementById(`${team}-team-inputs`);
+            let html = '';
+            for (let i = 0; i < 5; i++) {
+                html += `
+                    <div class="grid-template player-grid-row">
+                        <input type="text" placeholder="Player Name" list="playerList" id="${team}_p${i}_name" required>
+                        <input type="text" placeholder="Hero" id="${team}_p${i}_hero" required autocomplete="off">
+                        <select id="${team}_p${i}_role" required>
+                            ${roles.map(r => `<option value="${r}">${r}</option>`).join('')}
+                        </select>
+                        <input type="number" placeholder="0" id="${team}_p${i}_k" value="0" min="0" required>
+                        <input type="number" placeholder="0" id="${team}_p${i}_d" value="0" min="0" required>
+                        <input type="number" placeholder="0" id="${team}_p${i}_a" value="0" min="0" required>
+                        <input type="number" placeholder="0" id="${team}_p${i}_dmg" value="0" min="0" required>
+                        <input type="number" placeholder="0" id="${team}_p${i}_taken" value="0" min="0" required>
+                        <input type="number" placeholder="0" id="${team}_p${i}_tfp" value="0" min="0" required>
+                        <input type="number" placeholder="0" id="${team}_p${i}_cc" value="0" min="0" step="any" required>
+                        <input type="number" placeholder="0" id="${team}_p${i}_hp" value="0" min="0" required>
+                        <input type="number" step="0.1" placeholder="Auto" id="${team}_p${i}_rating">
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+            for(let i=0; i<5; i++) { initCustomHeroSelect(document.getElementById(`${team}_p${i}_hero`)); }
+        }
+
+        generateInputRows('blue');
+        generateInputRows('red');
+        initPrivateDbWarning();
+        initDashboardSlider();
+        document.getElementById('matchDate').value = new Date().toISOString().split('T')[0];
+
+        // --- RESET FORM ---
+        function clearForm() {
+            document.getElementById('blueTeamName').value = '';
+            document.getElementById('redTeamName').value = '';
+            for (let i = 0; i < 5; i++) {
+                document.getElementById(`blue_p${i}_name`).value = '';
+                document.getElementById(`red_p${i}_name`).value = '';
+                document.getElementById(`blue_p${i}_hero`).value = '';
+                document.getElementById(`red_p${i}_hero`).value = '';
+                document.getElementById(`blue_p${i}_rating`).value = '';
+                document.getElementById(`red_p${i}_rating`).value = '';
+            }
+            document.querySelectorAll('.player-grid-row input[type="number"]').forEach(input => {
+                if (!input.id.endsWith('_rating')) input.value = '0';
+            });
+        }
+
+        function updatePendingCounter() {
+            const label = matchesAddedSinceDownload === 1
+                ? '1 match added since last download'
+                : `${matchesAddedSinceDownload} matches added since last download`;
+            document.getElementById('unsaved-matches-count').textContent = label;
+        }
+
+        function updateDownloadButtonState() {
+            const btn = document.getElementById('download-db-button');
+            const hasRecords = dbData.length > 0;
+            btn.disabled = !hasRecords;
+            btn.title = hasRecords ? '' : 'Save a match or load a database first';
+        }
+
+        // --- DATABASE LOADING (OPTIONAL) ---
+        document.getElementById('database-file-input').addEventListener('change', async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                const text = await file.text();
+                const parsedData = JSON.parse(text);
+
+                if (!Array.isArray(parsedData)) {
+                    throw new Error("The selected JSON file must contain an array of match records.");
+                }
+
+                dbData = parsedData;
+                databaseFileName = file.name;
+                matchesAddedSinceDownload = 0;
+                updatePendingCounter();
+                updateDownloadButtonState();
+                document.getElementById('database-file-name').textContent = file.name;
+                updateDatalists();
+                refreshAllTabs();
+                showStatus(`Loaded ${file.name} successfully (${dbData.length} player records).`, "var(--win)");
+            } catch (err) {
+                console.error(err);
+                showStatus(`Could not load ${file.name}: ${err.message}`, "var(--loss)");
+            }
+
+            event.target.value = '';
+        });
+
+        function updateDatalists() {
+            const players = [...new Set(dbData.map(d => d.player))].sort();
+            document.getElementById('playerList').innerHTML = players.map(p => `<option value="${p}">`).join('');
+        }
+
+        function showStatus(msg, color) {
+            const el = document.getElementById('status-msg');
+            el.innerText = msg; el.style.color = color; el.style.border = `1px solid ${color}`;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 4000);
+        }
+
+        function switchTab(tabId, event) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if(event) event.target.classList.add('active');
+            refreshAllTabs();
+            if (tabId === 'tab-dashboard') {
+                requestAnimationFrame(syncSliderFromTable);
+            }
+        }
+
+        function refreshAllTabs() {
+            loadDashboard(); loadMVPs(); loadPodiums(); loadTeams(); loadHeroStats();
+        }
+
+        function calculateRating(k, d, a, tfp, isWin) {
+            let score = (k * 2) + (a * 1.5) - (d * 1.5) + (tfp / 5);
+            if (isWin) score += 5;
+            return score;
+        }
+
+        // --- SAVE MATCH IN MEMORY ---
+        function saveMatch() {
+            const form = document.getElementById('match-form');
+            const date = document.getElementById('matchDate').value.trim();
+            const winningTeam = document.getElementById('winningTeam').value;
+            const blueTeamName = document.getElementById('blueTeamName').value.trim();
+            const redTeamName = document.getElementById('redTeamName').value.trim();
+
+            if (!date || !blueTeamName || !redTeamName) {
+                form.reportValidity();
+                showStatus("Please fill in Match Date, Blue Team Name, and Red Team Name.", "var(--loss)");
+                return;
+            }
+
+            const requiredNumberFields = ['k', 'd', 'a', 'dmg', 'taken', 'tfp', 'cc', 'hp'];
+            for (const team of ['blue', 'red']) {
+                for (let i = 0; i < 5; i++) {
+                    const pName = document.getElementById(`${team}_p${i}_name`).value.trim();
+                    const hero = document.getElementById(`${team}_p${i}_hero`).value.trim();
+                    const role = document.getElementById(`${team}_p${i}_role`).value.trim();
+
+                    if (!pName || !hero || !role) {
+                        form.reportValidity();
+                        showStatus(`Please fill in Player Name, Hero, and Role for all 5 ${team.toUpperCase()} players.`, "var(--loss)");
+                        return;
+                    }
+
+                    for (const field of requiredNumberFields) {
+                        const rawVal = document.getElementById(`${team}_p${i}_${field}`).value.trim();
+                        if (rawVal === '' || isNaN(Number(rawVal))) {
+                            form.reportValidity();
+                            showStatus(`Please fill in all required stats for ${pName}.`, "var(--loss)");
+                            return;
+                        }
+                    }
+                }
+            }
+
+            const now = new Date();
+            const matchId = `M-${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}-${now.getTime().toString().slice(-6)}`;
+
+            const getTeamData = (team, teamName) => {
+                let teamData = [];
+                for (let i = 0; i < 5; i++) {
+                    const pName = document.getElementById(`${team}_p${i}_name`).value.trim();
+                    const isWin = winningTeam === team;
+                    const k = parseInt(document.getElementById(`${team}_p${i}_k`).value, 10);
+                    const d = parseInt(document.getElementById(`${team}_p${i}_d`).value, 10);
+                    const a = parseInt(document.getElementById(`${team}_p${i}_a`).value, 10);
+                    const tfp = parseFloat(document.getElementById(`${team}_p${i}_tfp`).value);
+
+                    let ratingVal = parseFloat(document.getElementById(`${team}_p${i}_rating`).value);
+                    if (isNaN(ratingVal)) {
+                        ratingVal = calculateRating(k, d, a, tfp, isWin);
+                    }
+
+                    teamData.push({
+                        matchId, date, teamColor: team, teamName,
+                        win_loss: isWin ? 'Win' : 'Loss', player: pName,
+                        role: document.getElementById(`${team}_p${i}_role`).value,
+                        hero: document.getElementById(`${team}_p${i}_hero`).value.trim(),
+                        kills: k, deaths: d, assists: a,
+                        damage: parseInt(document.getElementById(`${team}_p${i}_dmg`).value, 10),
+                        taken: parseInt(document.getElementById(`${team}_p${i}_taken`).value, 10),
+                        tfp: tfp,
+                        cc: parseFloat(document.getElementById(`${team}_p${i}_cc`).value),
+                        hpRestored: parseInt(document.getElementById(`${team}_p${i}_hp`).value, 10),
+                        ratingScore: ratingVal
+                    });
+                }
+                return teamData;
+            };
+
+            let newMatchData = [...getTeamData('blue', blueTeamName), ...getTeamData('red', redTeamName)];
+
+            ['blue', 'red'].forEach(team => {
+                const teamPlayers = newMatchData.filter(p => p.teamColor === team);
+                if (teamPlayers.length > 0) {
+                    const mvp = teamPlayers.reduce((prev, current) => (prev.ratingScore > current.ratingScore) ? prev : current);
+                    mvp.isMVP = true;
+                }
+            });
+
+            dbData = dbData.concat(newMatchData);
+            matchesAddedSinceDownload += 1;
+            updatePendingCounter();
+            updateDownloadButtonState();
+
+            showStatus(`Saved match ${matchId} in memory. Add more games or click Download Database when done.`, "var(--win)");
+            clearForm();
+            updateDatalists();
+            refreshAllTabs();
+        }
+
+        // --- DOWNLOAD DATABASE ---
+        function downloadDatabase() {
+            if (dbData.length === 0) {
+                showStatus("Save at least one match or load a database before downloading.", "var(--loss)");
+                return;
+            }
+
+            const jsonString = JSON.stringify(dbData, null, 2);
+            const blob = new Blob([jsonString], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = databaseFileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            matchesAddedSinceDownload = 0;
+            updatePendingCounter();
+            showStatus(`Downloaded ${databaseFileName}.`, "var(--win)");
+        }
+
+        // --- TABLE SORTING ---
+        function sortTable(tbodyId, colIndex) {
+            const tbody = document.getElementById(tbodyId);
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const th = document.querySelectorAll(`th[onclick="sortTable('${tbodyId}', ${colIndex})"]`)[0];
+            let isAsc = !th.classList.contains('sort-asc');
+
+            document.querySelectorAll('th').forEach(h => h.classList.remove('sort-asc', 'sort-desc'));
+            th.classList.add(isAsc ? 'sort-asc' : 'sort-desc');
+
+            rows.sort((a, b) => {
+                let valA = a.children[colIndex].innerText.replace(/[^0-9.-]+/g,"");
+                let valB = b.children[colIndex].innerText.replace(/[^0-9.-]+/g,"");
+                if (isNaN(valA) || isNaN(valB) || valA === '' || valB === '') {
+                    valA = a.children[colIndex].innerText.toLowerCase(); valB = b.children[colIndex].innerText.toLowerCase();
+                    return isAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                }
+                return isAsc ? parseFloat(valA) - parseFloat(valB) : parseFloat(valB) - parseFloat(valA);
+            });
+            tbody.innerHTML = ''; rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // --- DATA LOADERS ---
+        function loadDashboard() {
+            const summary = {};
+            dbData.forEach(m => {
+                if(!summary[m.player]) {
+                    summary[m.player] = {
+                        team: m.teamName,
+                        games: 0,
+                        wins: 0,
+                        k: 0,
+                        d: 0,
+                        a: 0,
+                        dmg: 0,
+                        taken: 0,
+                        cc: 0,
+                        hp: 0,
+                        totalRating: 0
+                    };
+                }
+                let s = summary[m.player];
+                s.games++;
+                if(m.win_loss === 'Win') s.wins++;
+                s.k += Number(m.kills) || 0;
+                s.d += Number(m.deaths) || 0;
+                s.a += Number(m.assists) || 0;
+                s.dmg += Number(m.damage) || 0;
+                s.taken += Number(m.taken) || 0;
+                s.cc += Number(m.cc) || 0;
+                s.hp += Number(m.hpRestored) || 0;
+                s.totalRating += Number(m.ratingScore) || 0;
+            });
+
+            let html = '';
+            for (const [player, s] of Object.entries(summary)) {
+                const winRate = ((s.wins / s.games) * 100).toFixed(1) + '%';
+                const kda = s.d === 0 ? (s.k + s.a) : ((s.k + s.a) / s.d).toFixed(2);
+                const avgDmg = Math.round(s.dmg / s.games).toLocaleString();
+                const avgTaken = Math.round(s.taken / s.games).toLocaleString();
+                const avgCc = (s.cc / s.games).toFixed(1) + 's';
+                const avgHP = Math.round(s.hp / s.games).toLocaleString();
+                const avgRating = (s.totalRating / s.games).toFixed(1);
+                html += `<tr>
+                    <td style="color:var(--accent); font-weight:bold;">${player}</td>
+                    <td>${s.team}</td>
+                    <td>${s.games}</td>
+                    <td style="color:var(--win)">${s.wins}</td>
+                    <td>${winRate}</td>
+                    <td>${s.k} / ${s.d} / ${s.a}</td>
+                    <td><span class="badge" style="background:#eee; color:#333;">${kda}</span></td>
+                    <td><span class="badge" style="background:#eee; color:#333;">${avgRating}</span></td>
+                    <td>${avgDmg}</td>
+                    <td>${avgTaken}</td>
+                    <td>${avgCc}</td>
+                    <td>${avgHP}</td>
+                </tr>`;
+            }
+            document.getElementById('dashboardBody').innerHTML = html;
+            requestAnimationFrame(syncSliderFromTable);
+        }
+
+        function loadMVPs() {
+            const summary = {};
+            dbData.forEach(m => {
+                if(!summary[m.player]) summary[m.player] = { team: m.teamName, role: m.role, games:0, mvps:0, totalScore:0 };
+                let s = summary[m.player]; s.games++; s.totalScore += m.ratingScore;
+                if(m.isMVP) s.mvps++;
+            });
+            const sorted = Object.keys(summary).map(name => {
+                const s = summary[name];
+                return { name, ...s, avgRating: (s.totalScore / s.games).toFixed(1) };
+            }).sort((a, b) => b.mvps - a.mvps || b.avgRating - a.avgRating);
+
+            let html = '';
+            sorted.forEach((p, index) => {
+                let rank = index === 0 ? '🥇 1' : index === 1 ? '🥈 2' : index === 2 ? '🥉 3' : index + 1;
+                html += `<tr>
+                    <td style="font-weight:bold;">${rank}</td><td style="color:var(--accent); font-weight:bold;">${p.name}</td>
+                    <td>${p.team}</td><td>${p.role}</td><td style="color:var(--mvp); font-weight:bold;">${p.mvps}</td>
+                    <td><span class="badge badge-mvp">${p.avgRating}</span></td><td>${p.games}</td>
+                </tr>`;
+            });
+            document.getElementById('mvpBody').innerHTML = html;
+        }
+
+        function loadPodiums() {
+            const container = document.getElementById('podiumContainer');
+            container.innerHTML = '';
+
+            const roleData = {};
+            roles.forEach(r => roleData[r] = {});
+
+            dbData.forEach(m => {
+                if(!roleData[m.role]) roleData[m.role] = {};
+                if(!roleData[m.role][m.player]) roleData[m.role][m.player] = { team: m.teamName, games: 0, totalScore: 0 };
+                roleData[m.role][m.player].games++;
+                roleData[m.role][m.player].totalScore += m.ratingScore;
+            });
+
+            roles.forEach(role => {
+                const rolePlayers = roleData[role];
+                if(!rolePlayers) return;
+
+                const sortedPlayers = Object.keys(rolePlayers).map(name => {
+                    const p = rolePlayers[name];
+                    return { name, team: p.team, avgRating: (p.totalScore / p.games).toFixed(1) };
+                }).sort((a, b) => parseFloat(b.avgRating) - parseFloat(a.avgRating)).slice(0, 3);
+
+                if(sortedPlayers.length === 0) return;
+
+                let podiumHtml = `
+                    <div class="podium-card">
+                        <div class="podium-header"><h3>${role}</h3></div>
+                        <div class="podium-body">
+                `;
+
+                const makeStep = (index, className, medal) => {
+                    const p = sortedPlayers[index];
+                    if(!p) return '';
+                    return `
+                        <div class="podium-step">
+                            <div class="podium-player">${p.name}</div>
+                            <div class="podium-team">${p.team}</div>
+                            <div class="podium-block ${className}">
+                                <div class="rating-val">${p.avgRating} Rating</div>
+                                <div class="medal-bottom">${medal}</div>
+                            </div>
+                        </div>
+                    `;
+                };
+
+                podiumHtml += makeStep(1, 'second', '🥈');
+                podiumHtml += makeStep(0, 'first', '🥇');
+                podiumHtml += makeStep(2, 'third', '🥉');
+
+                podiumHtml += `</div></div>`;
+                container.innerHTML += podiumHtml;
+            });
+        }
+
+        function loadTeams() {
+            const matchesById = {};
+            dbData.forEach(m => {
+                if (!matchesById[m.matchId]) matchesById[m.matchId] = {};
+                if (!matchesById[m.matchId][m.teamName]) {
+                    matchesById[m.matchId][m.teamName] = {
+                        win: m.win_loss === 'Win',
+                        kills: 0,
+                        deaths: 0,
+                        assists: 0,
+                        ratingSum: 0,
+                        playerCount: 0
+                    };
+                }
+                const entry = matchesById[m.matchId][m.teamName];
+                entry.kills += Number(m.kills) || 0;
+                entry.deaths += Number(m.deaths) || 0;
+                entry.assists += Number(m.assists) || 0;
+                entry.ratingSum += Number(m.ratingScore) || 0;
+                entry.playerCount += 1;
+            });
+
+            const summary = {};
+            Object.values(matchesById).forEach(teamsInMatch => {
+                const teamNames = Object.keys(teamsInMatch);
+                teamNames.forEach(team => {
+                    if (!summary[team]) {
+                        summary[team] = {
+                            matches: 0,
+                            wins: 0,
+                            losses: 0,
+                            kills: 0,
+                            deaths: 0,
+                            assists: 0,
+                            teamRatingSum: 0,
+                            oppRatingSum: 0,
+                            oppMatchCount: 0
+                        };
+                    }
+                    const s = summary[team];
+                    const tData = teamsInMatch[team];
+                    const teamAvgRating = tData.playerCount > 0 ? (tData.ratingSum / tData.playerCount) : 0;
+
+                    s.matches += 1;
+                    if (tData.win) s.wins += 1;
+                    else s.losses += 1;
+                    s.kills += tData.kills;
+                    s.deaths += tData.deaths;
+                    s.assists += tData.assists;
+                    s.teamRatingSum += teamAvgRating;
+
+                    const oppNames = teamNames.filter(name => name !== team);
+                    if (oppNames.length > 0) {
+                        const oppAvg = oppNames.reduce((acc, opp) => {
+                            const oData = teamsInMatch[opp];
+                            return acc + (oData.playerCount > 0 ? oData.ratingSum / oData.playerCount : 0);
+                        }, 0) / oppNames.length;
+                        s.oppRatingSum += oppAvg;
+                        s.oppMatchCount += 1;
+                    }
+                });
+            });
+
+            let html = '';
+            for (const [team, s] of Object.entries(summary)) {
+                const matches = s.matches || 1;
+                const winRate = ((s.wins / matches) * 100).toFixed(1) + '%';
+                const killsPerGame = (s.kills / matches).toFixed(1);
+                const deathsPerGame = (s.deaths / matches).toFixed(1);
+                const assistsPerGame = (s.assists / matches).toFixed(1);
+                const avgTeamRating = (s.teamRatingSum / matches).toFixed(1);
+                const avgOppRating = s.oppMatchCount > 0 ? (s.oppRatingSum / s.oppMatchCount).toFixed(1) : '0.0';
+
+                html += `<tr>
+                    <td style="color:var(--accent); font-weight:bold;">${team}</td>
+                    <td>${s.matches}</td>
+                    <td style="color:var(--win)">${s.wins}</td>
+                    <td style="color:var(--loss)">${s.losses}</td>
+                    <td>${winRate}</td>
+                    <td>${killsPerGame}</td>
+                    <td>${deathsPerGame}</td>
+                    <td>${assistsPerGame}</td>
+                    <td><span class="badge" style="background:#eee; color:#333;">${avgTeamRating}</span></td>
+                    <td><span class="badge" style="background:#eee; color:#333;">${avgOppRating}</span></td>
+                </tr>`;
+            }
+            document.getElementById('teamBody').innerHTML = html;
+        }
+
+        function loadHeroStats() {
+            const summary = {};
+            dbData.forEach(m => {
+                if(!summary[m.hero]) summary[m.hero] = { picks:0, wins:0, k:0, d:0, a:0, totalScore:0 };
+                let s = summary[m.hero];
+                s.picks++; if(m.win_loss === 'Win') s.wins++;
+                s.k += m.kills; s.d += m.deaths; s.a += m.assists; s.totalScore += m.ratingScore;
+            });
+            const sorted = Object.keys(summary).map(hero => {
+                const s = summary[hero];
+                return { hero, ...s, winRateNum: (s.wins / s.picks) * 100, kda: s.d === 0 ? (s.k + s.a) : ((s.k + s.a) / s.d).toFixed(2), avgRating: (s.totalScore / s.picks).toFixed(1) };
+            }).sort((a, b) => b.winRateNum - a.winRateNum);
+
+            let html = '';
+            sorted.forEach(h => {
+                html += `<tr>
+                    <td style="color:var(--accent); font-weight:bold;">${h.hero}</td><td>${h.picks}</td>
+                    <td style="color:var(--win)">${h.winRateNum.toFixed(1)}%</td><td>${h.kda}</td>
+                    <td><span class="badge badge-mvp">${h.avgRating}</span></td>
+                </tr>`;
+            });
+            document.getElementById('heroBody').innerHTML = html;
+        }
+    </script>
+</body>
+</html>
