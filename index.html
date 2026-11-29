@@ -116,9 +116,10 @@
         /* Grid */
         .grid-template {
             display: grid;
-            grid-template-columns: 120px 120px 100px 45px 45px 45px 75px 75px 55px 60px 65px 60px;
-            gap: 8px; padding: 8px 20px; align-items: center; min-width: 1150px;
+            grid-template-columns: 120px 120px 100px 45px 45px 45px 95px 100px 75px 105px 60px 100px 60px;
+            gap: 8px; padding: 8px 20px; align-items: center; min-width: 1300px;
         }
+        .col-labels span { white-space: nowrap; }
         .col-labels { font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: bold; background: #f0f2f5; padding: 8px 20px; border-bottom: 1px solid var(--border-color); }
         .player-grid-row { border-bottom: 1px solid #eee; position: relative; }
         .player-grid-row:hover { background: #fcfcfc; }
@@ -169,65 +170,28 @@
             color: var(--text-muted);
         }
 
-        /* Table Slider Bar */
-        .table-slider-bar {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 15px;
-            margin-bottom: 10px;
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 5px;
-            flex-wrap: wrap;
-        }
-        .table-slider-bar label {
-            font-size: 11px;
-            font-weight: bold;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            white-space: nowrap;
-        }
-        .table-slider-bar input[type="range"] {
-            flex: 1;
-            min-width: 180px;
-            padding: 0;
-            accent-color: var(--accent);
-            cursor: pointer;
-        }
-        .slider-nudge-btn {
-            background: #f0f2f5;
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            border-radius: 3px;
-            padding: 4px 9px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .slider-nudge-btn:hover {
-            background: #e0e4e8;
-        }
-        .slider-pct {
-            font-size: 12px;
-            font-weight: bold;
-            color: var(--accent);
-            min-width: 42px;
-            text-align: right;
-        }
-
         /* Tables */
         .data-table-wrapper { overflow-x: auto; border-radius: 5px; border: 1px solid var(--border-color); background: var(--panel-bg); }
         table { width: 100%; border-collapse: collapse; min-width: 800px; }
-        #dashboard-table { min-width: 1180px; }
-        #hero-table { min-width: 1160px; }
+        #dashboard-table { min-width: 1550px; }
+        #hero-table { min-width: 2150px; }
         th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; white-space: nowrap; }
         th { background: #f8f9fa; color: var(--text-muted); font-size: 11px; text-transform: uppercase; cursor: pointer; border-bottom: 2px solid var(--border-color); }
         th:hover { background: #ebebeb; }
         th::after { content: ' ↕'; font-size: 10px; color: #aaa; }
         th.sort-asc::after { content: ' ↑'; color: var(--accent); }
         th.sort-desc::after { content: ' ↓'; color: var(--accent); }
+        tr { background: #fff; }
         tr:hover { background: #f9f9f9; }
+
+        /* Frozen first column (names stay visible while scrolling sideways) */
+        table.freeze-first th:first-child,
+        table.freeze-first td:first-child {
+            position: sticky; left: 0; z-index: 2;
+            box-shadow: inset -1px 0 0 var(--border-color), 3px 0 4px -2px rgba(0,0,0,0.12);
+        }
+        table.freeze-first td:first-child { background: inherit; }
+        table.freeze-first th:first-child { background: #f8f9fa; z-index: 3; }
 
         .badge { padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
         .badge-win { background: #e6f4ea; color: var(--win); }
@@ -299,7 +263,7 @@
         .podium-header { background: #f8f9fa; padding: 15px; text-align: center; border-bottom: 2px solid var(--accent); }
         .podium-header h3 { margin: 0; font-size: 18px; text-transform: uppercase; color: var(--accent); }
 
-        .podium-body { display: flex; align-items: flex-end; justify-content: center; height: 220px; padding-bottom: 10px; gap: 5px; }
+        .podium-body { display: flex; align-items: flex-end; justify-content: center; height: 300px; padding-bottom: 10px; gap: 5px; }
 
         .podium-step { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 30%; height: 100%; }
         .podium-player { font-weight: bold; font-size: 13px; margin-bottom: 5px; text-align: center; }
@@ -310,11 +274,12 @@
             width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 0;
             border-radius: 5px 5px 0 0; color: #000; font-weight: 900; box-shadow: inset 0 3px 0 rgba(255,255,255,0.5);
         }
-        .podium-block.first { height: 120px; background: var(--gold); }
-        .podium-block.second { height: 90px; background: var(--silver); }
-        .podium-block.third { height: 70px; background: var(--bronze); }
+        .podium-block.first { height: 170px; background: var(--gold); }
+        .podium-block.second { height: 145px; background: var(--silver); }
+        .podium-block.third { height: 125px; background: var(--bronze); }
 
         .rating-val { font-size: 12px; font-weight: 500; margin-top: 5px; background: rgba(255,255,255,0.5); padding: 2px 6px; border-radius: 10px; }
+        .podium-sub { font-size: 11px; font-weight: 500; line-height: 1.4; text-align: center; }
 
         /* Medal at the bottom */
         .medal-bottom { font-size: 24px; margin-top: auto; }
@@ -364,13 +329,14 @@
             <form id="match-form" onsubmit="event.preventDefault(); saveMatch();">
                 <div class="match-setup">
                     <div class="input-group"><label>Match Date</label><input type="date" id="matchDate"></div>
+                    <div class="input-group"><label>Duration (mm:ss)</label><input type="text" id="matchDuration" placeholder="mm:ss" pattern="\d{1,3}:[0-5]\d" title="Format mm:ss, e.g. 14:30" inputmode="numeric" autocomplete="off"></div>
                     <div class="input-group"><label>Blue Team Name *</label><input type="text" id="blueTeamName" placeholder="Enter Blue Team Name" required></div>
                     <div class="input-group"><label>Red Team Name *</label><input type="text" id="redTeamName" placeholder="Enter Red Team Name" required></div>
                     <div class="input-group">
                         <label>Winning Team</label>
                         <select id="winningTeam">
-                            <option value="Blue">Blue Team Wins</option>
-                            <option value="Red">Red Team Wins</option>
+                            <option value="blue">Blue Team Wins</option>
+                            <option value="red">Red Team Wins</option>
                         </select>
                     </div>
                 </div>
@@ -378,7 +344,7 @@
                 <div class="team-panel blue">
                     <div class="team-header"><h3 style="color:var(--blue-team);">Blue Roster</h3></div>
                     <div class="col-labels grid-template">
-                        <span>Player *</span><span>Hero</span><span>Role</span><span>K</span><span>D</span><span>A</span><span>Dmg Dealt</span><span>Dmg Taken</span><span>TFP %</span><span>CC(s)</span><span>HP Restored</span><span>Rating</span>
+                        <span>Player *</span><span>Hero</span><span>Role</span><span>K</span><span>D</span><span>A</span><span>Dmg Dealt (k)</span><span>Dmg Taken (k)</span><span>Gold (k)</span><span>Tower Dmg (k)</span><span>CC(s)</span><span>HP Rest. (k)</span><span>Rating</span>
                     </div>
                     <div id="blue-team-inputs"></div>
                 </div>
@@ -386,7 +352,7 @@
                 <div class="team-panel red">
                     <div class="team-header"><h3 style="color:var(--red-team);">Red Roster</h3></div>
                     <div class="col-labels grid-template">
-                        <span>Player *</span><span>Hero</span><span>Role</span><span>K</span><span>D</span><span>A</span><span>Dmg Dealt</span><span>Dmg Taken</span><span>TFP %</span><span>CC(s)</span><span>HP Restored</span><span>Rating</span>
+                        <span>Player *</span><span>Hero</span><span>Role</span><span>K</span><span>D</span><span>A</span><span>Dmg Dealt (k)</span><span>Dmg Taken (k)</span><span>Gold (k)</span><span>Tower Dmg (k)</span><span>CC(s)</span><span>HP Rest. (k)</span><span>Rating</span>
                     </div>
                     <div id="red-team-inputs"></div>
                 </div>
@@ -407,7 +373,7 @@
         <!-- TAB 2: PLAYER DASHBOARD -->
         <div id="tab-dashboard" class="tab-content">
             <div class="data-table-wrapper" id="dashboard-table-wrapper">
-                <table id="dashboard-table">
+                <table id="dashboard-table" class="freeze-first">
                     <thead>
                         <tr>
                             <th onclick="sortTable('dashboardBody', 0)">Player</th>
@@ -418,10 +384,13 @@
                             <th onclick="sortTable('dashboardBody', 5)">Avg K / D / A</th>
                             <th onclick="sortTable('dashboardBody', 6)">KDA Ratio</th>
                             <th onclick="sortTable('dashboardBody', 7)">Avg Rating</th>
-                            <th onclick="sortTable('dashboardBody', 8)">Avg Dmg</th>
-                            <th onclick="sortTable('dashboardBody', 9)">Avg Dmg Taken</th>
+                            <th onclick="sortTable('dashboardBody', 8)">Avg Dmg / Min</th>
+                            <th onclick="sortTable('dashboardBody', 9)">Avg Dmg Taken / Min</th>
                             <th onclick="sortTable('dashboardBody', 10)">Avg CC (s)</th>
-                            <th onclick="sortTable('dashboardBody', 11)">Avg HP Restored</th>
+                            <th onclick="sortTable('dashboardBody', 11)">Avg HP Restored / Min</th>
+                            <th onclick="sortTable('dashboardBody', 12)">Avg TFP %</th>
+                            <th onclick="sortTable('dashboardBody', 13)">Avg Gold / Min</th>
+                            <th onclick="sortTable('dashboardBody', 14)">Avg Tower Dmg</th>
                         </tr>
                     </thead>
                     <tbody id="dashboardBody"></tbody>
@@ -454,7 +423,7 @@
         <!-- TAB 5: TEAM STANDINGS -->
         <div id="tab-teams" class="tab-content">
             <div class="data-table-wrapper">
-                <table>
+                <table class="freeze-first">
                     <thead>
                         <tr>
                             <th onclick="sortTable('teamBody', 0)">Team Name</th>
@@ -467,6 +436,7 @@
                             <th onclick="sortTable('teamBody', 7)">Assists / Game</th>
                             <th onclick="sortTable('teamBody', 8)">Avg Team Rating</th>
                             <th onclick="sortTable('teamBody', 9)">Avg Opponent Rating</th>
+                            <th onclick="sortTable('teamBody', 10)" title="Average standard deviation of the 5 players' ratings within each match. Higher = bigger gap between best and worst player.">Rating Deviation (σ)</th>
                         </tr>
                     </thead>
                     <tbody id="teamBody"></tbody>
@@ -476,30 +446,29 @@
 
         <!-- TAB 6: HERO STATS -->
         <div id="tab-heroes" class="tab-content">
-            <div class="table-slider-bar" id="hero-slider-bar">
-                <label for="hero-scroll-slider">Columns Slider:</label>
-                <button type="button" class="slider-nudge-btn" onclick="nudgeTableScroll('hero-table-wrapper', 'hero-scroll-slider', 'hero-slider-pct', -180)" title="Scroll left">◀</button>
-                <input type="range" id="hero-scroll-slider" min="0" max="100" value="0" aria-label="Scroll hero stats horizontally">
-                <button type="button" class="slider-nudge-btn" onclick="nudgeTableScroll('hero-table-wrapper', 'hero-scroll-slider', 'hero-slider-pct', 180)" title="Scroll right">▶</button>
-                <span id="hero-slider-pct" class="slider-pct">0%</span>
-            </div>
             <div class="data-table-wrapper" id="hero-table-wrapper">
-                <table id="hero-table">
+                <table id="hero-table" class="freeze-first">
                     <thead>
                         <tr>
                             <th onclick="sortTable('heroBody', 0)">Hero</th>
                             <th onclick="sortTable('heroBody', 1)">Picks</th>
                             <th onclick="sortTable('heroBody', 2)">Pick Rate</th>
-                            <th onclick="sortTable('heroBody', 3)">Wins</th>
-                            <th onclick="sortTable('heroBody', 4)">Win Rate</th>
-                            <th onclick="sortTable('heroBody', 5)">Avg K / D / A</th>
-                            <th onclick="sortTable('heroBody', 6)">Avg KDA</th>
-                            <th onclick="sortTable('heroBody', 7)">Avg Rating</th>
-                            <th onclick="sortTable('heroBody', 8)">Avg Dmg</th>
-                            <th onclick="sortTable('heroBody', 9)">Avg Dmg Taken</th>
-                            <th onclick="sortTable('heroBody', 10)">Avg TFP %</th>
-                            <th onclick="sortTable('heroBody', 11)">Avg CC (s)</th>
-                            <th onclick="sortTable('heroBody', 12)">Avg HP Restored</th>
+                            <th onclick="sortTable('heroBody', 3)">Win Rate</th>
+                            <th onclick="sortTable('heroBody', 4)">Blue Pick Rate</th>
+                            <th onclick="sortTable('heroBody', 5)">Blue Win Rate</th>
+                            <th onclick="sortTable('heroBody', 6)">Red Pick Rate</th>
+                            <th onclick="sortTable('heroBody', 7)">Red Win Rate</th>
+                            <th onclick="sortTable('heroBody', 8)">Avg K / D / A</th>
+                            <th onclick="sortTable('heroBody', 9)">Avg KDA</th>
+                            <th onclick="sortTable('heroBody', 10)">K / D / A per Min</th>
+                            <th onclick="sortTable('heroBody', 11)">Avg Rating</th>
+                            <th onclick="sortTable('heroBody', 12)">Avg Dmg / Min</th>
+                            <th onclick="sortTable('heroBody', 13)">Avg Dmg Taken / Min</th>
+                            <th onclick="sortTable('heroBody', 14)">Avg TFP %</th>
+                            <th onclick="sortTable('heroBody', 15)">Avg CC (s)</th>
+                            <th onclick="sortTable('heroBody', 16)">Avg HP Restored / Min</th>
+                            <th onclick="sortTable('heroBody', 17)">Avg Gold / Min</th>
+                            <th onclick="sortTable('heroBody', 18)">Avg Tower Dmg</th>
                         </tr>
                     </thead>
                     <tbody id="heroBody"></tbody>
@@ -644,6 +613,77 @@
             return avg.toFixed(decimals) + suffix;
         }
 
+        // Damage, damage taken, HP restored, gold and tower damage are stored in thousands (43.5 = 43.5k),
+        // exactly as the game displays them. Per-minute and per-game averages are shown as full numbers.
+        const K_FIELDS = ['damage', 'taken', 'hpRestored', 'gold', 'towerDamage'];
+
+        // Old databases stored full numbers (43500). Convert them to thousands (43.5) when loading.
+        function normalizeLegacyUnits(records) {
+            let converted = 0;
+            records.forEach(r => K_FIELDS.forEach(f => {
+                const v = parseOptionalNumber(r[f]);
+                if (v !== null && v >= 1000) { r[f] = Math.round(v) / 1000; converted++; }
+            }));
+            return converted;
+        }
+
+        // "14:30" -> 870 seconds. Empty -> null. Invalid -> NaN.
+        function parseDurationToSeconds(text) {
+            const t = (text || '').trim();
+            if (!t) return null;
+            const m = t.match(/^(\d{1,3}):([0-5]\d)$/);
+            return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : NaN;
+        }
+
+        // Match duration in minutes (supports the older "duration" field that was stored in minutes).
+        function getMinutes(m) {
+            const sec = parseOptionalNumber(m.durationSec);
+            if (sec !== null && sec > 0) return sec / 60;
+            const legacy = parseOptionalNumber(m.duration);
+            return legacy !== null && legacy > 0 ? legacy : null;
+        }
+
+        // Per-minute stats = total amount / total minutes (only over games that have both values).
+        function createRateBucket() { return { num: 0, den: 0 }; }
+        function addRateValue(bucket, rawVal, minutes, scale = 1) {
+            const v = parseOptionalNumber(rawVal);
+            if (v === null || minutes === null) return;
+            bucket.num += v * scale;
+            bucket.den += minutes;
+        }
+        function getRateAvg(bucket, decimals = 0) {
+            if (!bucket || bucket.den === 0) return '—';
+            const r = bucket.num / bucket.den;
+            return decimals === 0 ? Math.round(r).toLocaleString() : r.toFixed(decimals);
+        }
+        // Average of a stat stored in thousands, shown as a full number
+        function getBucketAvgFromK(bucket) {
+            if (!bucket || bucket.count === 0) return '—';
+            return Math.round((bucket.sum / bucket.count) * 1000).toLocaleString();
+        }
+
+        // Team Fight Participation = (player K + A) / team total kills * 100.
+        // Only calculated when every player on that team has kills entered, otherwise the total would be wrong.
+        function buildTfpResolver() {
+            const totals = {};
+            const incomplete = new Set();
+            const teamKey = m => `${m.matchId}__${m.teamColor || m.teamName || 'team'}`;
+            dbData.forEach(m => {
+                const key = teamKey(m);
+                const k = parseOptionalNumber(m.kills);
+                if (k === null) { incomplete.add(key); return; }
+                totals[key] = (totals[key] || 0) + k;
+            });
+            return function (m) {
+                const key = teamKey(m);
+                if (incomplete.has(key) || !totals[key]) return null;
+                const k = parseOptionalNumber(m.kills);
+                const a = parseOptionalNumber(m.assists);
+                if (k === null || a === null) return null;
+                return ((k + a) / totals[key]) * 100;
+            };
+        }
+
         // --- PRIVATE DATABASE WARNING TOGGLE ---
         function initPrivateDbWarning() {
             const warningEl = document.getElementById('private-db-warning');
@@ -658,50 +698,6 @@
             } catch (err) {
                 // Ignore storage errors in restricted browsing modes
             }
-        }
-
-        // --- TABLE SLIDER SYNC ---
-        function syncSliderFromTable(wrapperId, sliderId, pctId) {
-            const wrapper = document.getElementById(wrapperId);
-            const slider = document.getElementById(sliderId);
-            const pctLabel = document.getElementById(pctId);
-            if (!wrapper || !slider || !pctLabel) return;
-
-            const maxScroll = wrapper.scrollWidth - wrapper.clientWidth;
-            if (maxScroll <= 0) {
-                slider.value = 0;
-                pctLabel.textContent = '100%';
-                return;
-            }
-
-            const pct = Math.round((wrapper.scrollLeft / maxScroll) * 100);
-            slider.value = pct;
-            pctLabel.textContent = `${pct}%`;
-        }
-
-        function bindTableSlider(wrapperId, sliderId, pctId) {
-            const wrapper = document.getElementById(wrapperId);
-            const slider = document.getElementById(sliderId);
-            if (!wrapper || !slider) return;
-
-            slider.addEventListener('input', () => {
-                const maxScroll = wrapper.scrollWidth - wrapper.clientWidth;
-                if (maxScroll > 0) {
-                    wrapper.scrollLeft = (Number(slider.value) / 100) * maxScroll;
-                }
-                document.getElementById(pctId).textContent = `${slider.value}%`;
-            });
-
-            wrapper.addEventListener('scroll', () => syncSliderFromTable(wrapperId, sliderId, pctId));
-            window.addEventListener('resize', () => syncSliderFromTable(wrapperId, sliderId, pctId));
-            syncSliderFromTable(wrapperId, sliderId, pctId);
-        }
-
-        function nudgeTableScroll(wrapperId, sliderId, pctId, deltaPx) {
-            const wrapper = document.getElementById(wrapperId);
-            if (!wrapper) return;
-            wrapper.scrollLeft += deltaPx;
-            syncSliderFromTable(wrapperId, sliderId, pctId);
         }
 
         // --- CUSTOM HERO DROPDOWN LOGIC ---
@@ -746,21 +742,22 @@
             for (let i = 0; i < 5; i++) {
                 html += `
                     <div class="grid-template player-grid-row">
-                        <input type="text" placeholder="Player Name" list="playerList" id="${team}_p${i}_name" required>
-                        <input type="text" placeholder="Hero" id="${team}_p${i}_hero" autocomplete="off">
+                        <input type="text" placeholder="name" list="playerList" id="${team}_p${i}_name" required>
+                        <input type="text" placeholder="hero" id="${team}_p${i}_hero" autocomplete="off">
                         <select id="${team}_p${i}_role">
                             <option value="">Role (Optional)</option>
                             ${roles.map(r => `<option value="${r}">${r}</option>`).join('')}
                         </select>
-                        <input type="number" placeholder="-" id="${team}_p${i}_k" min="0">
-                        <input type="number" placeholder="-" id="${team}_p${i}_d" min="0">
-                        <input type="number" placeholder="-" id="${team}_p${i}_a" min="0">
-                        <input type="number" placeholder="-" id="${team}_p${i}_dmg" min="0">
-                        <input type="number" placeholder="-" id="${team}_p${i}_taken" min="0">
-                        <input type="number" placeholder="-" id="${team}_p${i}_tfp" min="0" step="any">
-                        <input type="number" placeholder="-" id="${team}_p${i}_cc" min="0" step="any">
-                        <input type="number" placeholder="-" id="${team}_p${i}_hp" min="0">
-                        <input type="number" step="0.1" placeholder="Auto" id="${team}_p${i}_rating">
+                        <input type="number" placeholder="0" id="${team}_p${i}_k" min="0" step="any">
+                        <input type="number" placeholder="0" id="${team}_p${i}_d" min="0" step="any">
+                        <input type="number" placeholder="0" id="${team}_p${i}_a" min="0" step="any">
+                        <input type="number" placeholder="0.0" id="${team}_p${i}_dmg" min="0" step="any">
+                        <input type="number" placeholder="0.0" id="${team}_p${i}_taken" min="0" step="any">
+                        <input type="number" placeholder="0.0" id="${team}_p${i}_gold" min="0" step="any">
+                        <input type="number" placeholder="0.0" id="${team}_p${i}_tower" min="0" step="any">
+                        <input type="number" placeholder="0.0" id="${team}_p${i}_cc" min="0" step="any">
+                        <input type="number" placeholder="0.0" id="${team}_p${i}_hp" min="0" step="any">
+                        <input type="number" step="any" placeholder="Auto" id="${team}_p${i}_rating">
                     </div>
                 `;
             }
@@ -771,13 +768,13 @@
         generateInputRows('blue');
         generateInputRows('red');
         initPrivateDbWarning();
-        bindTableSlider('hero-table-wrapper', 'hero-scroll-slider', 'hero-slider-pct');
         document.getElementById('matchDate').value = new Date().toISOString().split('T')[0];
 
         // --- RESET FORM ---
         function clearForm() {
             document.getElementById('blueTeamName').value = '';
             document.getElementById('redTeamName').value = '';
+            document.getElementById('matchDuration').value = '';
             for (let i = 0; i < 5; i++) {
                 document.getElementById(`blue_p${i}_name`).value = '';
                 document.getElementById(`red_p${i}_name`).value = '';
@@ -820,6 +817,7 @@
                     throw new Error("The selected JSON file must contain an array of match records.");
                 }
 
+                const convertedCount = normalizeLegacyUnits(parsedData);
                 dbData = parsedData;
                 databaseFileName = file.name;
                 matchesAddedSinceDownload = 0;
@@ -828,7 +826,7 @@
                 document.getElementById('database-file-name').textContent = file.name;
                 updateDatalists();
                 refreshAllTabs();
-                showStatus(`Loaded ${file.name} successfully (${dbData.length} player records).`, "var(--win)");
+                showStatus(`Loaded ${file.name} successfully (${dbData.length} player records).` + (convertedCount ? ` Converted ${convertedCount} old full-number values to thousands.` : ''), "var(--win)");
             } catch (err) {
                 console.error(err);
                 showStatus(`Could not load ${file.name}: ${err.message}`, "var(--loss)");
@@ -855,9 +853,6 @@
             document.getElementById(tabId).classList.add('active');
             if(event) event.target.classList.add('active');
             refreshAllTabs();
-            if (tabId === 'tab-heroes') {
-                requestAnimationFrame(() => syncSliderFromTable('hero-table-wrapper', 'hero-scroll-slider', 'hero-slider-pct'));
-            }
         }
 
         function refreshAllTabs() {
@@ -903,47 +898,66 @@
             const now = new Date();
             const matchId = `M-${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}-${now.getTime().toString().slice(-6)}`;
 
+            const durationSec = parseDurationToSeconds(document.getElementById('matchDuration').value);
+            if (Number.isNaN(durationSec)) {
+                showStatus("Match duration must be in mm:ss format, e.g. 14:30.", "var(--loss)");
+                return;
+            }
+
             const getTeamData = (team, teamName) => {
-                let teamData = [];
+                const isWin = winningTeam === team;
+                const rows = [];
                 for (let i = 0; i < 5; i++) {
-                    const pName = document.getElementById(`${team}_p${i}_name`).value.trim();
-                    const isWin = winningTeam === team;
+                    const id = suffix => document.getElementById(`${team}_p${i}_${suffix}`).value;
+                    rows.push({
+                        name: id('name').trim(),
+                        role: id('role').trim() || null,
+                        hero: id('hero').trim() || null,
+                        k: parseOptionalNumber(id('k')),
+                        d: parseOptionalNumber(id('d')),
+                        a: parseOptionalNumber(id('a')),
+                        dmg: parseOptionalNumber(id('dmg')),
+                        taken: parseOptionalNumber(id('taken')),
+                        gold: parseOptionalNumber(id('gold')),
+                        tower: parseOptionalNumber(id('tower')),
+                        cc: parseOptionalNumber(id('cc')),
+                        hp: parseOptionalNumber(id('hp')),
+                        rating: parseOptionalNumber(id('rating'))
+                    });
+                }
 
-                    const k = parseOptionalNumber(document.getElementById(`${team}_p${i}_k`).value);
-                    const d = parseOptionalNumber(document.getElementById(`${team}_p${i}_d`).value);
-                    const a = parseOptionalNumber(document.getElementById(`${team}_p${i}_a`).value);
-                    const tfp = parseOptionalNumber(document.getElementById(`${team}_p${i}_tfp`).value);
-                    const dmg = parseOptionalNumber(document.getElementById(`${team}_p${i}_dmg`).value);
-                    const taken = parseOptionalNumber(document.getElementById(`${team}_p${i}_taken`).value);
-                    const cc = parseOptionalNumber(document.getElementById(`${team}_p${i}_cc`).value);
-                    const hp = parseOptionalNumber(document.getElementById(`${team}_p${i}_hp`).value);
+                // Team fight participation from K/A and team total kills (only if all 5 kill values are filled)
+                const allKills = rows.every(r => r.k !== null);
+                const teamKills = allKills ? rows.reduce((sum, r) => sum + r.k, 0) : 0;
 
-                    let ratingVal = parseOptionalNumber(document.getElementById(`${team}_p${i}_rating`).value);
-                    if (ratingVal === null) {
-                        ratingVal = calculateRating(k, d, a, tfp, isWin);
+                return rows.map(r => {
+                    let tfp = null;
+                    if (allKills && teamKills > 0 && r.a !== null) {
+                        tfp = ((r.k + r.a) / teamKills) * 100;
                     }
-
-                    teamData.push({
+                    const ratingVal = r.rating !== null ? r.rating : calculateRating(r.k, r.d, r.a, tfp, isWin);
+                    return {
                         matchId,
                         date: date || null,
                         teamColor: team,
                         teamName,
                         win_loss: isWin ? 'Win' : 'Loss',
-                        player: pName,
-                        role: document.getElementById(`${team}_p${i}_role`).value.trim() || null,
-                        hero: document.getElementById(`${team}_p${i}_hero`).value.trim() || null,
-                        kills: k,
-                        deaths: d,
-                        assists: a,
-                        damage: dmg,
-                        taken: taken,
-                        tfp: tfp,
-                        cc: cc,
-                        hpRestored: hp,
+                        player: r.name,
+                        role: r.role,
+                        hero: r.hero,
+                        kills: r.k,
+                        deaths: r.d,
+                        assists: r.a,
+                        damage: r.dmg,
+                        taken: r.taken,
+                        gold: r.gold,
+                        towerDamage: r.tower,
+                        durationSec: durationSec,
+                        cc: r.cc,
+                        hpRestored: r.hp,
                         ratingScore: ratingVal
-                    });
-                }
-                return teamData;
+                    };
+                });
             };
 
             let newMatchData = [...getTeamData('blue', blueTeamName), ...getTeamData('red', redTeamName)];
@@ -1002,14 +1016,17 @@
             th.classList.add(isAsc ? 'sort-asc' : 'sort-desc');
 
             rows.sort((a, b) => {
-                const rawA = a.children[colIndex].innerText.trim();
-                const rawB = b.children[colIndex].innerText.trim();
+                const cellA = a.children[colIndex], cellB = b.children[colIndex];
+                const rawA = cellA.innerText.trim();
+                const rawB = cellB.innerText.trim();
                 if (rawA === '—' && rawB === '—') return 0;
                 if (rawA === '—') return 1;
                 if (rawB === '—') return -1;
 
-                let valA = rawA.replace(/[^0-9.-]+/g, "");
-                let valB = rawB.replace(/[^0-9.-]+/g, "");
+                // Cells can carry an explicit sort value (data-sort); otherwise use the first number in the cell
+                const pick = (cell, raw) => cell.dataset.sort !== undefined ? cell.dataset.sort : raw.split(' / ')[0];
+                let valA = String(pick(cellA, rawA)).replace(/[^0-9.-]+/g, "");
+                let valB = String(pick(cellB, rawB)).replace(/[^0-9.-]+/g, "");
                 if (isNaN(valA) || isNaN(valB) || valA === '' || valB === '') {
                     return isAsc ? rawA.toLowerCase().localeCompare(rawB.toLowerCase()) : rawB.toLowerCase().localeCompare(rawA.toLowerCase());
                 }
@@ -1021,6 +1038,7 @@
         // --- DATA LOADERS ---
         function loadDashboard() {
             const summary = {};
+            const tfpOf = buildTfpResolver();
             dbData.forEach(m => {
                 if (!m.player) return;
                 if (!summary[m.player]) {
@@ -1031,24 +1049,31 @@
                         k: createStatBucket(),
                         d: createStatBucket(),
                         a: createStatBucket(),
-                        dmg: createStatBucket(),
-                        taken: createStatBucket(),
                         cc: createStatBucket(),
-                        hp: createStatBucket(),
-                        rating: createStatBucket()
+                        rating: createStatBucket(),
+                        tfp: createStatBucket(),
+                        tower: createStatBucket(),
+                        dmgPm: createRateBucket(),
+                        takenPm: createRateBucket(),
+                        hpPm: createRateBucket(),
+                        goldPm: createRateBucket()
                     };
                 }
                 let s = summary[m.player];
+                const mins = getMinutes(m);
                 s.games++;
                 if (m.win_loss === 'Win') s.wins++;
                 addStatValue(s.k, m.kills);
                 addStatValue(s.d, m.deaths);
                 addStatValue(s.a, m.assists);
-                addStatValue(s.dmg, m.damage);
-                addStatValue(s.taken, m.taken);
                 addStatValue(s.cc, m.cc);
-                addStatValue(s.hp, m.hpRestored);
                 addStatValue(s.rating, m.ratingScore);
+                addStatValue(s.tfp, tfpOf(m));
+                addStatValue(s.tower, m.towerDamage);
+                addRateValue(s.dmgPm, m.damage, mins, 1000);
+                addRateValue(s.takenPm, m.taken, mins, 1000);
+                addRateValue(s.hpPm, m.hpRestored, mins, 1000);
+                addRateValue(s.goldPm, m.gold, mins, 1000);
             });
 
             let html = '';
@@ -1065,12 +1090,6 @@
                     kda = totalD === 0 ? totalKA.toFixed(2) : (totalKA / totalD).toFixed(2);
                 }
 
-                const avgRating = getBucketAvg(s.rating, 1);
-                const avgDmg = getBucketAvg(s.dmg, 0, '', true);
-                const avgTaken = getBucketAvg(s.taken, 0, '', true);
-                const avgCc = getBucketAvg(s.cc, 1, 's');
-                const avgHP = getBucketAvg(s.hp, 0, '', true);
-
                 html += `<tr>
                     <td style="color:var(--accent); font-weight:bold;">${player}</td>
                     <td>${s.team}</td>
@@ -1079,11 +1098,14 @@
                     <td>${winRate}</td>
                     <td>${avgK} / ${avgD} / ${avgA}</td>
                     <td><span class="badge" style="background:#eee; color:#333;">${kda}</span></td>
-                    <td><span class="badge" style="background:#eee; color:#333;">${avgRating}</span></td>
-                    <td>${avgDmg}</td>
-                    <td>${avgTaken}</td>
-                    <td>${avgCc}</td>
-                    <td>${avgHP}</td>
+                    <td><span class="badge" style="background:#eee; color:#333;">${getBucketAvg(s.rating, 1)}</span></td>
+                    <td>${getRateAvg(s.dmgPm)}</td>
+                    <td>${getRateAvg(s.takenPm)}</td>
+                    <td>${getBucketAvg(s.cc, 1, 's')}</td>
+                    <td>${getRateAvg(s.hpPm)}</td>
+                    <td>${getBucketAvg(s.tfp, 1, '%')}</td>
+                    <td>${getRateAvg(s.goldPm)}</td>
+                    <td>${getBucketAvgFromK(s.tower)}</td>
                 </tr>`;
             }
             document.getElementById('dashboardBody').innerHTML = html;
@@ -1141,14 +1163,14 @@
 
             dbData.forEach(m => {
                 if (!m.role || !m.player) return;
-                const ratingVal = parseOptionalNumber(m.ratingScore);
-                if (ratingVal === null) return;
-
                 if (!roleData[m.role]) roleData[m.role] = {};
                 if (!roleData[m.role][m.player]) {
-                    roleData[m.role][m.player] = { team: m.teamName || '—', rating: createStatBucket() };
+                    roleData[m.role][m.player] = { team: m.teamName || '—', rating: createStatBucket(), games: 0, wins: 0 };
                 }
-                addStatValue(roleData[m.role][m.player].rating, ratingVal);
+                const entry = roleData[m.role][m.player];
+                entry.games += 1;
+                if (m.win_loss === 'Win') entry.wins += 1;
+                addStatValue(entry.rating, m.ratingScore);
             });
 
             roles.forEach(role => {
@@ -1158,7 +1180,8 @@
                 const sortedPlayers = Object.keys(rolePlayers).map(name => {
                     const p = rolePlayers[name];
                     const avgNum = p.rating.count > 0 ? (p.rating.sum / p.rating.count) : -Infinity;
-                    return { name, team: p.team, avgNum, avgRating: avgNum.toFixed(1) };
+                    const winRate = p.games > 0 ? ((p.wins / p.games) * 100).toFixed(1) + '%' : '—';
+                    return { name, team: p.team, avgNum, avgRating: avgNum.toFixed(1), games: p.games, winRate };
                 }).filter(p => Number.isFinite(p.avgNum))
                   .sort((a, b) => b.avgNum - a.avgNum)
                   .slice(0, 3);
@@ -1180,6 +1203,7 @@
                             <div class="podium-team">${p.team}</div>
                             <div class="podium-block ${className}">
                                 <div class="rating-val">${p.avgRating} Rating</div>
+                                <div class="podium-sub">${p.winRate} WR<br>${p.games} ${p.games === 1 ? 'match' : 'matches'}</div>
                                 <div class="medal-bottom">${medal}</div>
                             </div>
                         </div>
@@ -1206,7 +1230,8 @@
                         kills: createStatBucket(),
                         deaths: createStatBucket(),
                         assists: createStatBucket(),
-                        rating: createStatBucket()
+                        rating: createStatBucket(),
+                        ratings: []
                     };
                 }
                 const entry = matchesById[m.matchId][m.teamName];
@@ -1214,6 +1239,8 @@
                 addStatValue(entry.deaths, m.deaths);
                 addStatValue(entry.assists, m.assists);
                 addStatValue(entry.rating, m.ratingScore);
+                const rv = parseOptionalNumber(m.ratingScore);
+                if (rv !== null) entry.ratings.push(rv);
             });
 
             const summary = {};
@@ -1229,7 +1256,8 @@
                             deathsPerGame: createStatBucket(),
                             assistsPerGame: createStatBucket(),
                             teamRating: createStatBucket(),
-                            oppRating: createStatBucket()
+                            oppRating: createStatBucket(),
+                            ratingSd: createStatBucket()
                         };
                     }
                     const s = summary[team];
@@ -1244,6 +1272,13 @@
                     if (tData.assists.count > 0) addStatValue(s.assistsPerGame, tData.assists.sum);
                     if (tData.rating.count > 0) {
                         addStatValue(s.teamRating, tData.rating.sum / tData.rating.count);
+                    }
+
+                    // Spread of player ratings inside this team in this match (population standard deviation)
+                    if (tData.ratings.length >= 2) {
+                        const mean = tData.ratings.reduce((acc, v) => acc + v, 0) / tData.ratings.length;
+                        const variance = tData.ratings.reduce((acc, v) => acc + (v - mean) ** 2, 0) / tData.ratings.length;
+                        addStatValue(s.ratingSd, Math.sqrt(variance));
                     }
 
                     const oppNames = teamNames.filter(name => name !== team);
@@ -1277,6 +1312,7 @@
                     <td>${assistsPerGame}</td>
                     <td><span class="badge" style="background:#eee; color:#333;">${avgTeamRating}</span></td>
                     <td><span class="badge" style="background:#eee; color:#333;">${avgOppRating}</span></td>
+                    <td><span class="badge" style="background:#eee; color:#333;">${getBucketAvg(s.ratingSd, 2)}</span></td>
                 </tr>`;
             }
             document.getElementById('teamBody').innerHTML = html;
@@ -1284,6 +1320,7 @@
 
         function loadHeroStats() {
             const summary = {};
+            const tfpOf = buildTfpResolver();
             const allMatchIds = new Set(dbData.map(m => m.matchId).filter(Boolean));
             const totalMatches = allMatchIds.size || 1;
 
@@ -1295,82 +1332,99 @@
                     summary[heroName] = {
                         picks: 0,
                         wins: 0,
+                        side: { blue: { picks: 0, wins: 0 }, red: { picks: 0, wins: 0 } },
                         k: createStatBucket(),
                         d: createStatBucket(),
                         a: createStatBucket(),
-                        dmg: createStatBucket(),
-                        taken: createStatBucket(),
                         tfp: createStatBucket(),
                         cc: createStatBucket(),
-                        hp: createStatBucket(),
-                        rating: createStatBucket()
+                        rating: createStatBucket(),
+                        tower: createStatBucket(),
+                        kPm: createRateBucket(),
+                        dPm: createRateBucket(),
+                        aPm: createRateBucket(),
+                        dmgPm: createRateBucket(),
+                        takenPm: createRateBucket(),
+                        hpPm: createRateBucket(),
+                        goldPm: createRateBucket()
                     };
                 }
                 let s = summary[heroName];
+                const mins = getMinutes(m);
+                const isWin = m.win_loss === 'Win';
                 s.picks++;
-                if (m.win_loss === 'Win') s.wins++;
+                if (isWin) s.wins++;
+                const sideKey = m.teamColor === 'blue' ? 'blue' : m.teamColor === 'red' ? 'red' : null;
+                if (sideKey) {
+                    s.side[sideKey].picks++;
+                    if (isWin) s.side[sideKey].wins++;
+                }
                 addStatValue(s.k, m.kills);
                 addStatValue(s.d, m.deaths);
                 addStatValue(s.a, m.assists);
-                addStatValue(s.dmg, m.damage);
-                addStatValue(s.taken, m.taken);
-                addStatValue(s.tfp, m.tfp);
+                addStatValue(s.tfp, tfpOf(m));
                 addStatValue(s.cc, m.cc);
-                addStatValue(s.hp, m.hpRestored);
                 addStatValue(s.rating, m.ratingScore);
+                addStatValue(s.tower, m.towerDamage);
+                addRateValue(s.kPm, m.kills, mins);
+                addRateValue(s.dPm, m.deaths, mins);
+                addRateValue(s.aPm, m.assists, mins);
+                addRateValue(s.dmgPm, m.damage, mins, 1000);
+                addRateValue(s.takenPm, m.taken, mins, 1000);
+                addRateValue(s.hpPm, m.hpRestored, mins, 1000);
+                addRateValue(s.goldPm, m.gold, mins, 1000);
             });
 
-            const sorted = Object.keys(summary).map(hero => {
-                const s = summary[hero];
-                const winRateNum = (s.wins / s.picks) * 100;
-                const pickRateNum = (s.picks / totalMatches) * 100;
+            const sorted = Object.keys(summary).map(hero => ({ hero, s: summary[hero], winRateNum: (summary[hero].wins / summary[hero].picks) * 100 }))
+                .sort((a, b) => b.s.picks - a.s.picks || b.winRateNum - a.winRateNum);
 
-                let kda = '—';
-                if (s.k.count > 0 || s.a.count > 0 || s.d.count > 0) {
-                    const totalD = s.d.sum;
-                    const totalKA = s.k.sum + s.a.sum;
-                    kda = totalD === 0 ? totalKA.toFixed(2) : (totalKA / totalD).toFixed(2);
-                }
-
-                return {
-                    hero,
-                    picks: s.picks,
-                    pickRate: pickRateNum.toFixed(1) + '%',
-                    wins: s.wins,
-                    winRateNum,
-                    avgKdaSplit: `${getBucketAvg(s.k, 1)} / ${getBucketAvg(s.d, 1)} / ${getBucketAvg(s.a, 1)}`,
-                    kda,
-                    avgRating: getBucketAvg(s.rating, 1),
-                    avgDmg: getBucketAvg(s.dmg, 0, '', true),
-                    avgTaken: getBucketAvg(s.taken, 0, '', true),
-                    avgTfp: getBucketAvg(s.tfp, 1, '%'),
-                    avgCc: getBucketAvg(s.cc, 1, 's'),
-                    avgHp: getBucketAvg(s.hp, 0, '', true)
-                };
-            }).sort((a, b) => b.picks - a.picks || b.winRateNum - a.winRateNum);
+            // "66.7% (2-1)" cell with a numeric sort value; "—" when the hero has no games on that side
+            const winCell = (picks, wins) => {
+                if (picks === 0) return '<td>—</td>';
+                const wr = (wins / picks) * 100;
+                return `<td data-sort="${wr}" style="color:var(--win)">${wr.toFixed(1)}% <span style="color:var(--text-muted); font-weight:normal;">(${wins}-${picks - wins})</span></td>`;
+            };
+            const pickCell = (picks) => {
+                if (picks === 0) return '<td>—</td>';
+                const pr = (picks / totalMatches) * 100;
+                return `<td data-sort="${pr}">${pr.toFixed(1)}% <span style="color:var(--text-muted);">(${picks})</span></td>`;
+            };
 
             let html = '';
-            sorted.forEach(h => {
-                const imgSrc = HERO_IMG_MAP[h.hero.toLowerCase()];
+            sorted.forEach(({ hero, s, winRateNum }) => {
+                let kda = '—';
+                if (s.k.count > 0 || s.a.count > 0 || s.d.count > 0) {
+                    const totalKA = s.k.sum + s.a.sum;
+                    kda = s.d.sum === 0 ? totalKA.toFixed(2) : (totalKA / s.d.sum).toFixed(2);
+                }
+                const kdaPerMin = (s.kPm.den > 0 || s.dPm.den > 0 || s.aPm.den > 0)
+                    ? `${getRateAvg(s.kPm, 2)} / ${getRateAvg(s.dPm, 2)} / ${getRateAvg(s.aPm, 2)}`
+                    : '—';
+                const imgSrc = HERO_IMG_MAP[hero.toLowerCase()];
                 const imgTag = imgSrc ? `<img src="${imgSrc}" onerror="this.style.display='none'" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;">` : '';
                 html += `<tr>
-                    <td style="color:var(--accent); font-weight:bold;">${imgTag}${h.hero}</td>
-                    <td>${h.picks}</td>
-                    <td>${h.pickRate}</td>
-                    <td style="color:var(--win)">${h.wins}</td>
-                    <td style="color:var(--win)">${h.winRateNum.toFixed(1)}%</td>
-                    <td>${h.avgKdaSplit}</td>
-                    <td><span class="badge" style="background:#eee; color:#333;">${h.kda}</span></td>
-                    <td><span class="badge badge-mvp">${h.avgRating}</span></td>
-                    <td>${h.avgDmg}</td>
-                    <td>${h.avgTaken}</td>
-                    <td>${h.avgTfp}</td>
-                    <td>${h.avgCc}</td>
-                    <td>${h.avgHp}</td>
+                    <td style="color:var(--accent); font-weight:bold;">${imgTag}${hero}</td>
+                    <td>${s.picks}</td>
+                    <td>${((s.picks / totalMatches) * 100).toFixed(1)}%</td>
+                    <td style="color:var(--win)">${winRateNum.toFixed(1)}%</td>
+                    ${pickCell(s.side.blue.picks)}
+                    ${winCell(s.side.blue.picks, s.side.blue.wins)}
+                    ${pickCell(s.side.red.picks)}
+                    ${winCell(s.side.red.picks, s.side.red.wins)}
+                    <td>${getBucketAvg(s.k, 1)} / ${getBucketAvg(s.d, 1)} / ${getBucketAvg(s.a, 1)}</td>
+                    <td><span class="badge" style="background:#eee; color:#333;">${kda}</span></td>
+                    <td>${kdaPerMin}</td>
+                    <td><span class="badge badge-mvp">${getBucketAvg(s.rating, 1)}</span></td>
+                    <td>${getRateAvg(s.dmgPm)}</td>
+                    <td>${getRateAvg(s.takenPm)}</td>
+                    <td>${getBucketAvg(s.tfp, 1, '%')}</td>
+                    <td>${getBucketAvg(s.cc, 1, 's')}</td>
+                    <td>${getRateAvg(s.hpPm)}</td>
+                    <td>${getRateAvg(s.goldPm)}</td>
+                    <td>${getBucketAvgFromK(s.tower)}</td>
                 </tr>`;
             });
             document.getElementById('heroBody').innerHTML = html;
-            requestAnimationFrame(() => syncSliderFromTable('hero-table-wrapper', 'hero-scroll-slider', 'hero-slider-pct'));
         }
 
         // --- HERO GROUPS (2-3 HERO SYNERGIES) ---
