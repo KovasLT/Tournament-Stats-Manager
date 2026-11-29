@@ -1465,7 +1465,14 @@
 
             const sortedGroups = Object.values(groupStats)
                 .filter(g => g.count >= minPicks)
-                .sort((a, b) => b.count - a.count || (b.wins / b.count) - (a.wins / a.count) || b.size - a.size);
+                .sort((a, b) => {
+                    const winRateDiff = (b.wins / b.count) - (a.wins / a.count);
+                    if (Math.abs(winRateDiff) > 1e-9) return winRateDiff;
+                    const avgRatingA = a.rating.count > 0 ? (a.rating.sum / a.rating.count) : -Infinity;
+                    const avgRatingB = b.rating.count > 0 ? (b.rating.sum / b.rating.count) : -Infinity;
+                    if (avgRatingB !== avgRatingA) return avgRatingB - avgRatingA;
+                    return b.count - a.count;
+                });
 
             if (sortedGroups.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:20px;">No 2–3 hero groups match the current filter yet.</td></tr>`;
